@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Admin role: Check for existence in an 'admins' collection
+    // or verify specific bootstrap email for this applet
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == "simranthakur.mindstix@gmail.com"
+      );
+    }
+
+    // Lessons & Categories: Admins can manage, students can read published content
+    match /lessons/{lessonId} {
+      allow read: if isSignedIn() && (resource == null || resource.data.status == 'published' || isAdmin());
+      allow create, update: if isAdmin();
+      allow delete: if false; 
+    }
+
+    match /categories/{categoryId} {
+      allow read: if isSignedIn();
+      allow create, update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // User Progress: Private, no deletion
+    match /user_progress/{userId} {
+      allow read, create, update: if isOwner(userId);
+      allow delete: if false;
+    }
+  }
+}

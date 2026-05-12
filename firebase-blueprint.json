@@ -1,0 +1,87 @@
+{
+  "entities": {
+    "Lesson": {
+      "title": "Educational Lesson",
+      "description": "A lesson generated from a YouTube transcript with trilingual data.",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string", "description": "YouTube video ID" },
+        "title_en": { "type": "string" },
+        "title_mr": { "type": "string" },
+        "title_hi": { "type": "string" },
+        "difficulty": { "type": "string", "enum": ["Foundation", "Intermediate", "Advanced"] },
+        "summary": {
+          "type": "object",
+          "properties": {
+            "en": { "type": "string" },
+            "mr": { "type": "string" },
+            "hi": { "type": "string" }
+          }
+        },
+        "curriculum": {
+          "type": "object",
+          "properties": {
+            "chapters": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "time": { "type": "string" },
+                  "label": { "type": "string" }
+                }
+              }
+            },
+            "key_concepts": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        },
+        "assessment": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "q": { "type": "string" },
+              "options": { "type": "array", "items": { "type": "string" } },
+              "correct": { "type": "integer" },
+              "hint": { "type": "string" }
+            }
+          }
+        },
+        "status": { "type": "string", "enum": ["published"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["videoId", "title_en", "title_mr", "title_hi", "summary", "assessment"]
+    },
+    "UserProgress": {
+      "title": "User Progress",
+      "description": "Tracks student completion and impact points.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "completedLessons": { "type": "array", "items": { "type": "string" } },
+        "impactPoints": { "type": "integer" },
+        "skillMap": {
+          "type": "object",
+          "properties": {
+            "Science": { "type": "integer" },
+            "Math": { "type": "integer" },
+            "English": { "type": "integer" }
+          }
+        },
+        "location": { "type": "string", "enum": ["Thane", "Rural"] }
+      }
+    }
+  },
+  "firestore": {
+    "lessons/{lessonId}": {
+      "schema": "Lesson",
+      "description": "Collection of educational modules."
+    },
+    "user_progress/{userId}": {
+      "schema": "UserProgress",
+      "description": "Tracking for student progress."
+    }
+  }
+}
